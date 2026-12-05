@@ -1,11 +1,11 @@
 CXX := g++
-CXXFLAGS := -std=c++20 -Wall -g \
-						-Wextra -Wshadow \
-						-Wconversion -Wunreachable-code \
-						-Wfloat-equal -Weffc++ \
-						-Wnon-virtual-dtor \
-						-Wold-style-cast \
-						-Woverloaded-virtual -O2
+CXXFLAGS := -std=c++23 -Wall \
+	    -Wextra -Wshadow \
+	    -Wconversion -Wunreachable-code \
+	    -Wfloat-equal -Weffc++ \
+	    -Wnon-virtual-dtor \
+	    -Wold-style-cast \
+	    -Woverloaded-virtual -O3
 SRCS := $(wildcard ./*.cpp)
 
 all: runner

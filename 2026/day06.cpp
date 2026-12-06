@@ -57,6 +57,29 @@ auto parse_input(std::string_view input)
   return adj;
 }
 
+auto bfs_distance(std::unordered_map<long long, std::set<long long>> &adj,
+                  long long start, long long end) -> long long {
+  std::unordered_map<long long, long long> visited;
+  visited[start] = 1;
+  std::queue<long long> q;
+  q.push(start);
+  while (!q.empty()) {
+    auto u = q.front();
+    q.pop();
+
+    for (auto v : adj[u]) {
+      if (visited.count(v))
+        continue;
+      visited[v] = visited[u] + 1;
+      if (v == end) {
+        return visited[v];
+      }
+      q.push(v);
+    }
+  }
+  return LLONG_MAX;
+}
+
 auto bfs_path(std::unordered_map<long long, std::set<long long>> &adj,
               long long start, long long end) -> std::vector<long long> {
   std::unordered_map<long long, long long> visited, parent;
@@ -73,40 +96,6 @@ auto bfs_path(std::unordered_map<long long, std::set<long long>> &adj,
 
     for (auto v : adj[u]) {
       if (visited.count(v))
-        continue;
-      visited[v] = visited[u] + 1;
-      parent[v] = u;
-      q.push(v);
-    }
-  }
-
-  std::vector<long long> path;
-  for (auto v = end; v != -1; v = parent[v]) {
-    path.push_back(v);
-  }
-  std::reverse(path.begin(), path.end());
-  return path;
-}
-
-auto bfs_path_visited(std::unordered_map<long long, std::set<long long>> &adj,
-                      std::unordered_map<long long, bool> &seen,
-                      long long start, long long end)
-    -> std::vector<long long> {
-  std::unordered_map<long long, long long> visited, parent;
-  seen[start] = true;
-  parent[start] = -1;
-  visited[start] = 1;
-  std::queue<long long> q;
-  q.push(start);
-  while (!q.empty()) {
-    auto u = q.front();
-    q.pop();
-
-    if (u == end)
-      break;
-
-    for (auto v : adj[u]) {
-      if (seen.count(v) || visited.count(v))
         continue;
       visited[v] = visited[u] + 1;
       parent[v] = u;
@@ -170,109 +159,44 @@ auto parta(std::string_view input) -> long long {
   return final_node;
 }
 
+auto all_points(long long x, long long y, long long r)
+    -> std::set<std::pair<long long, long long>> {
+  std::set<std::pair<long long, long long>> reachable;
+  for (auto offset{0ll}; offset < r; offset++) {
+    auto inv_off = r - offset;
+    reachable.insert({x + offset, y + inv_off});
+    reachable.insert({x + inv_off, y - offset});
+    reachable.insert({x - offset, y - inv_off});
+    reachable.insert({x - inv_off, y + offset});
+  }
+  return reachable;
+}
+
 auto partb(std::string_view input) -> long long {
   auto adj{parse_input(input)};
 
-  std::vector<long long> corners{};
-  for (auto [node, adjlist] : adj) {
-    if (adjlist.size() == 2) {
-      corners.emplace_back(node);
-    }
-  }
-  assert(corners.size() == 4);
+  std::pair<long long, long long> point1{47, 30};
+  std::pair<long long, long long> point2{29, 59};
+  std::pair<long long, long long> point3{56, 35};
 
-  std::vector<long long> path;
-  std::vector<std::vector<long long>> paths;
-  for (auto i{0uz}; i < corners.size(); i++) {
-    for (auto j{i + 1}; j < corners.size(); j++) {
-      paths.emplace_back(bfs_path(adj, corners[i], corners[j]));
-    }
-  }
-  assert(paths.size() == 6);
-  std::sort(
-      paths.begin(), paths.end(),
-      [](const std::vector<long long> &a, const std::vector<long long> &b) {
-        return a.size() < b.size();
-      });
+  long long target = 2026;
 
-  path = paths[0];
-  auto c1 = path.front();
-  auto c2 = path.back();
-  std::unordered_map<long long, bool> seen;
-  std::vector<std::vector<long long>> grid{path};
-  for (auto i{0uz}; i < path.size() - 1; i++) {
-    seen[path[i]] = true;
-    seen[path[i + 1]] = true;
-    for (auto c : adj[path[i]]) {
-      adj[c].erase(path[i]);
-    }
-    for (auto c : adj[path[i + 1]]) {
-      adj[c].erase(path[i + 1]);
-    }
-    adj[path[i]].erase(path[i + 1]);
-    adj[path[i + 1]].erase(path[i]);
-    if (i == 0) {
-      c1 = *adj[c1].begin();
-    }
-    if (i + 1 == (path.size() - 1)) {
-      c2 = *adj[c2].begin();
-    }
-    adj.erase(path[i]);
-    adj.erase(path[i + 1]);
-  }
-  long long rows = path.size();
-  rows--;
-  while (rows--) {
-    path = bfs_path_visited(adj, seen, c1, c2);
-    grid.push_back(path);
-    for (auto i{0uz}; i < path.size() - 1; i++) {
-      seen[path[i]] = true;
-      seen[path[i + 1]] = true;
-      for (auto c : adj[path[i]]) {
-        adj[c].erase(path[i]);
-      }
-      for (auto c : adj[path[i + 1]]) {
-        adj[c].erase(path[i + 1]);
-      }
-      adj[path[i]].erase(path[i + 1]);
-      adj[path[i + 1]].erase(path[i]);
-      if (i == 0) {
-        c1 = *adj[c1].begin();
-      }
-      if (i + 1 == (path.size() - 1)) {
-        c2 = *adj[c2].begin();
-      }
-      adj.erase(path[i]);
-      adj.erase(path[i + 1]);
-    }
-  }
+  auto r1 = bfs_distance(adj, 1, target) - 1;
+  auto r2 = bfs_distance(adj, 2, target) - 1;
+  auto r3 = bfs_distance(adj, 3, target) - 1;
 
-  /*
-   * now that we have our grid
-   */
-  auto target = 7;
-  std::pair<long long, long long> point1, point2, point3, pointTarget;
-  for (auto i{0uz}; i < grid.size(); i++) {
-    for (auto j{0uz}; j < grid[0].size(); j++) {
-      if (grid[i][j] == 1) {
-        point1 = {i, j};
-      } else if (grid[i][j] == 2) {
-        point2 = {i, j};
-      } else if (grid[i][j] == 3) {
-        point3 = {i, j};
-      } else if (grid[i][j] == target) {
-        pointTarget = {i, j};
-      }
-    }
-  }
+  auto set1 = all_points(point1.first, point1.second, r1);
+  auto set2 = all_points(point2.first, point2.second, r2);
+  auto set3 = all_points(point3.first, point3.second, r3);
 
-  auto print_pair = [](std::pair<long long, long long> x) {
-    std::cout << "(" << x.first << "," << x.second << ")\n";
-  };
-  print_pair(point1);
-  print_pair(point2);
-  print_pair(point3);
-  print_pair(pointTarget);
+  std::set<std::pair<long long, long long>> intersect12;
+  std::set<std::pair<long long, long long>> intersect123;
+  std::set_intersection(set1.begin(), set1.end(), set2.begin(), set2.end(),
+                        std::inserter(intersect12, intersect12.begin()));
+  std::set_intersection(intersect12.begin(), intersect12.end(), set3.begin(),
+                        set3.end(),
+                        std::inserter(intersect123, intersect123.begin()));
+  print_set(intersect123);
 
   return 0ll;
 }

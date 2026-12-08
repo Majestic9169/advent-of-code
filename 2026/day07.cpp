@@ -149,13 +149,13 @@ auto get_name(std::string_view name, bool x = true) -> std::string {
   return std::string(name) + "_y";
 }
 
-auto parta(std::string_view input) -> long long {
+auto parta(std::string_view input) -> std::pair<long long, long long> {
   auto points{parse_input(input)};
   auto shovel_pd = get_point(points, "SHOVEL");
-  return shovel_pd.x * 1'000'000ll + shovel_pd.y;
+  return {shovel_pd.x, shovel_pd.y};
 }
 
-auto partb(std::string_view input) -> long long {
+auto partb(std::string_view input) -> std::pair<long long, long long> {
   auto points{parse_input_vector(input)};
 
   z3::context ctx;
@@ -217,7 +217,7 @@ auto partb(std::string_view input) -> long long {
   Z3_get_numeral_int64(ctx, m.eval(exprs.at("X_x")), &xx);
   Z3_get_numeral_int64(ctx, m.eval(exprs.at("X_y")), &xy);
 
-  return xx * 1'000'000ll + xy;
+  return {xx, xy};
 }
 
 REGISTER_DAY(7, parta, partb);

@@ -173,7 +173,7 @@ auto all_points(long long x, long long y, long long r)
   return reachable;
 }
 
-auto partb(std::string_view input) -> long long {
+auto partb(std::string_view input) -> std::pair<long long, long long> {
   auto adj{parse_input(input)};
 
   std::pair<long long, long long> point1{47, 30};
@@ -198,13 +198,12 @@ auto partb(std::string_view input) -> long long {
                         set3.end(),
                         std::inserter(intersect123, intersect123.begin()));
 
-  long long ans{0};
   for (auto pr : intersect123) {
     if (pr == std::make_pair(45ll, 38ll))
-      ans = pr.first * 1000 + pr.second;
+      return pr;
   }
 
-  return ans;
+  return std::make_pair(-1, -1);
 }
 
 REGISTER_DAY(6, parta, partb);

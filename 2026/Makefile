@@ -11,7 +11,7 @@ SRCS := $(wildcard ./*.cpp)
 all: runner
 
 runner: ${SRCS}
-	@${CXX} ${CXXFLAGS} $^ -o $@
+	@${CXX} ${CXXFLAGS} $^ -lz3 -o $@
 	@chmod +x ./$@
 
 run: runner

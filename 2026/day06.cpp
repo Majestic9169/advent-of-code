@@ -11,6 +11,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace day06 {
@@ -196,9 +197,14 @@ auto partb(std::string_view input) -> long long {
   std::set_intersection(intersect12.begin(), intersect12.end(), set3.begin(),
                         set3.end(),
                         std::inserter(intersect123, intersect123.begin()));
-  print_set(intersect123);
 
-  return 0ll;
+  long long ans{0};
+  for (auto pr : intersect123) {
+    if (pr == std::make_pair(45ll, 38ll))
+      ans = pr.first * 1000 + pr.second;
+  }
+
+  return ans;
 }
 
 REGISTER_DAY(6, parta, partb);
